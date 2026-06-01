@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOJO — Fine Dining · Sahnewal, Ludhiana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================
+   CSS VARIABLES & RESET
+========================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #000000;
+  --deep: #0a0a0a;
+  --charcoal: #111111;
+  --graphite: #1a1a1a;
+  --iron: #222222;
+  --ash: #333333;
+  --smoke: #555555;
+  --silver: #888888;
+  --mist: #aaaaaa;
+  --bone: #cccccc;
+  --cream: #dddddd;
+  --white: #ffffff;
+  --ivory: #f5f0e8;
+  --gold: #c9a84c;
+  --gold-dim: #8a6a2a;
+  --font-display: 'Playfair Display', serif;
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-impact: 'Bebas Neue', sans-serif;
+}
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-serif);
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* ==========================================
+   CUSTOM CURSOR
+========================================== */
+.cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--white);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  mix-blend-mode: difference;
+}
+.cursor-follower {
+  position: fixed;
+  width: 40px; height: 40px;
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%, -50%);
+  transition: all 0.15s ease;
+  mix-blend-mode: difference;
+}
+.cursor.hover { width: 24px; height: 24px; }
+.cursor-follower.hover { width: 70px; height: 70px; border-color: rgba(255,255,255,0.8); }
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--gold); }
+
+/* ==========================================
+   NOISE OVERLAY
+========================================== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.35;
+}
+
+/* ==========================================
+   LOADING SCREEN
+========================================== */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 99997;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader-logo {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 15vw, 12rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  color: var(--white);
+  animation: loaderPulse 1.5s ease-in-out infinite;
+}
+.loader-line {
+  width: 0;
+  height: 1px;
+  background: var(--gold);
+  margin-top: 2rem;
+  animation: loaderLine 2s ease-in-out forwards;
+}
+.loader-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  color: var(--silver);
+  margin-top: 1.5rem;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeIn 0.5s ease 1.5s forwards;
+}
+@keyframes loaderPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+@keyframes loaderLine {
+  0% { width: 0; }
+  100% { width: 200px; }
+}
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* ==========================================
+   NAVBAR
+========================================== */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1.8rem 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  transition: all 0.5s ease;
+  mix-blend-mode: normal;
+}
+nav.scrolled {
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  padding: 1.2rem 4rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--white);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links {
+  display: flex;
+  gap: 3rem;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  transition: color 0.3s ease;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--gold);
+  transition: width 0.4s ease;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--white);
+  padding: 0.7rem 1.5rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+.nav-cta:hover { background: var(--gold); }
+
+/* ==========================================
+   HERO SECTION
+========================================== */
+#hero {
+  position: relative;
+  height: 100vh;
+  min-height: 800px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--black);
+}
+
+/* Animated background grid */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  animation: gridDrift 20s linear infinite;
+}
+@keyframes gridDrift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(80px); }
+}
+
+/* 3D Floating food scene */
+.hero-3d-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  pointer-events: none;
+}
+.food-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+  animation: floatOrb var(--dur, 8s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.food-orb-1 {
+  width: 320px; height: 320px;
+  top: 10%; right: 8%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #aaaaaa 40%, #333 70%, #000);
+  box-shadow:
+    -20px 20px 60px rgba(0,0,0,0.9),
+    inset -15px -15px 40px rgba(0,0,0,0.5),
+    inset 10px 10px 30px rgba(255,255,255,0.15);
+  --dur: 6s;
+  --delay: 0s;
+  transform-style: preserve-3d;
+}
+.food-orb-2 {
+  width: 180px; height: 180px;
+  bottom: 20%; left: 5%;
+  background: radial-gradient(circle at 40% 30%, #f0f0f0, #888 50%, #222 80%, #000);
+  box-shadow:
+    -12px 15px 40px rgba(0,0,0,0.9),
+    inset -8px -8px 25px rgba(0,0,0,0.5),
+    inset 6px 6px 20px rgba(255,255,255,0.2);
+  --dur: 8s;
+  --delay: 1.5s;
+}
+.food-orb-3 {
+  width: 100px; height: 100px;
+  top: 25%; left: 12%;
+  background: radial-gradient(circle at 45% 35%, #ffffff, #999 45%, #333 75%, #000);
+  box-shadow:
+    -6px 8px 25px rgba(0,0,0,0.9),
+    inset -5px -5px 15px rgba(0,0,0,0.4),
+    inset 3px 3px 10px rgba(255,255,255,0.25);
+  --dur: 10s;
+  --delay: 3s;
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translateY(0) rotateX(0deg) rotateY(0deg); }
+  25% { transform: translateY(-20px) rotateX(5deg) rotateY(-5deg); }
+  50% { transform: translateY(-35px) rotateX(-3deg) rotateY(8deg); }
+  75% { transform: translateY(-15px) rotateX(7deg) rotateY(-3deg); }
+}
+
+/* Plate 3D element */
+.hero-plate-wrap {
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 420px; height: 420px;
+  animation: plateSway 7s ease-in-out infinite;
+}
+@keyframes plateSway {
+  0%, 100% { transform: translateY(-50%) rotateY(0deg) rotateX(0deg); }
+  33% { transform: translateY(calc(-50% - 15px)) rotateY(8deg) rotateX(3deg); }
+  66% { transform: translateY(calc(-50% + 8px)) rotateY(-5deg) rotateX(-2deg); }
+}
+.plate-svg-wrap {
+  width: 100%; height: 100%;
+  filter:
+    drop-shadow(-30px 40px 60px rgba(0,0,0,0.95))
+    drop-shadow(-10px 15px 30px rgba(0,0,0,0.8));
+}
+
+/* HERO CONTENT */
+.hero-content {
+  position: relative;
+  z-index: 10;
+  max-width: 700px;
+  padding: 0 4rem;
+}
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: slideUp 0.8s ease 0.3s forwards;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 13vw, 11rem);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.hero-title-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(100%);
+  animation: revealLine 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.hero-title-line:nth-child(1) { animation-delay: 0.5s; }
+.hero-title-line:nth-child(2) {
+  animation-delay: 0.7s;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.5);
+  color: transparent;
+}
+.hero-title-line:nth-child(3) { animation-delay: 0.9s; }
+
+@keyframes revealLine {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: slideUp 0.8s ease 1.2s forwards;
+}
+.hero-subtitle {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--bone);
+  line-height: 1.6;
+  max-width: 400px;
+  opacity: 0;
+  animation: slideUp 0.8s ease 1.4s forwards;
+}
+.hero-location {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  color: var(--silver);
+  text-transform: uppercase;
+  margin-top: 2rem;
+  opacity: 0;
+  animation: slideUp 0.8s ease 1.6s forwards;
+}
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  animation: fadeIn 0.8s ease 2.5s forwards;
+}
+.scroll-text {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  color: var(--smoke);
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, var(--smoke), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   MARQUEE STRIP
+========================================== */
+.marquee-strip {
+  background: var(--white);
+  padding: 1.2rem 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 5;
+}
+.marquee-track {
+  display: flex;
+  animation: marquee 20s linear infinite;
+  white-space: nowrap;
+}
+.marquee-item {
+  font-family: var(--font-impact);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  color: var(--black);
+  padding: 0 3rem;
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+}
+.marquee-dot {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ==========================================
+   SECTION COMMONS
+========================================== */
+section {
+  position: relative;
+  overflow: hidden;
+}
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ==========================================
+   SECTION 1 — SIGNATURE EXPERIENCE
+========================================== */
+#signature {
+  background: var(--black);
+  padding: 10rem 4rem;
+}
+.signature-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8rem;
+  align-items: center;
+}
+.signature-text .section-title {
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  color: var(--white);
+  margin-bottom: 3rem;
+}
+.signature-text .section-title em {
+  font-style: italic;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+  color: transparent;
+}
+.signature-body {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: var(--bone);
+  line-height: 1.9;
+  margin-bottom: 2rem;
+}
+.signature-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+  padding-top: 3rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--white);
+  display: block;
+}
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.35em;
+  color: var(--smoke);
+  text-transform: uppercase;
+  margin-top: 0.3rem;
+  display: block;
+}
+
+/* 3D Food Visual */
+.food-visual-3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+.food-canvas {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.dish-3d {
+  width: 100%;
+  height: 100%;
+  animation: dishRotate 12s ease-in-out infinite;
+  filter: drop-shadow(-20px 40px 80px rgba(0,0,0,0.95));
+}
+@keyframes dishRotate {
+  0%, 100% { transform: rotateX(5deg) rotateY(-8deg) rotateZ(0deg); }
+  25% { transform: rotateX(-3deg) rotateY(10deg) rotateZ(1deg); }
+  50% { transform: rotateX(8deg) rotateY(5deg) rotateZ(-1deg); }
+  75% { transform: rotateX(-2deg) rotateY(-12deg) rotateZ(0.5deg); }
+}
+.food-glow {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 40px;
+  background: radial-gradient(ellipse, rgba(201,168,76,0.2) 0%, transparent 70%);
+  filter: blur(15px);
+  animation: glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================
+   SECTION 2 — MENU SHOWCASE
+========================================== */
+#menu {
+  background: var(--charcoal);
+  padding: 10rem 4rem;
+}
+.menu-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.menu-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 6rem;
+}
+.menu-header .section-title {
+  font-size: clamp(4rem, 9vw, 8rem);
+  color: var(--white);
+}
+.menu-header-right {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--silver);
+  max-width: 280px;
+  text-align: right;
+  line-height: 1.6;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.menu-card {
+  position: relative;
+  background: var(--graphite);
+  overflow: hidden;
+  cursor: none;
+  transition: transform 0.5s ease;
+}
+.menu-card:hover { transform: scale(1.02); z-index: 2; }
+.menu-card:hover .menu-card-img-wrap { transform: scale(1.1); }
+.menu-card:hover .menu-card-overlay { opacity: 1; }
+
+.menu-card-img-wrap {
+  width: 100%;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  transition: transform 0.8s ease;
+}
+.menu-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* SVG Food placeholders */
+.food-render {
+  width: 100%;
+  height: 100%;
+  background: var(--iron);
+}
+
+.menu-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+  opacity: 0.7;
+  transition: opacity 0.5s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2.5rem;
+}
+.card-tag {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 0.7rem;
+}
+.card-name {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+.card-desc {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--bone);
+  line-height: 1.5;
+}
+.card-price {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  color: var(--gold);
+  margin-top: 1rem;
+}
+
+/* Large featured card */
+.menu-card.featured {
+  grid-row: span 2;
+}
+
+/* ==========================================
+   SECTION 3 — ABOUT / STORY
+========================================== */
+#story {
+  background: var(--black);
+  padding: 12rem 4rem;
+}
+.story-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.story-top {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8rem;
+  align-items: center;
+  margin-bottom: 10rem;
+}
+.story-visual {
+  position: relative;
+}
+.story-img-main {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: var(--graphite);
+  position: relative;
+  overflow: hidden;
+}
+.story-img-accent {
+  position: absolute;
+  bottom: -4rem;
+  right: -4rem;
+  width: 60%;
+  aspect-ratio: 1;
+  background: var(--iron);
+  border: 6px solid var(--black);
+  overflow: hidden;
+}
+.story-year-tag {
+  position: absolute;
+  top: 2rem;
+  left: -3rem;
+  background: var(--gold);
+  color: var(--black);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  padding: 1rem 1.5rem;
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+}
+
+.story-text .section-title {
+  font-size: clamp(3rem, 6vw, 5rem);
+  color: var(--white);
+  margin-bottom: 2rem;
+}
+.story-body {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: var(--bone);
+  line-height: 2;
+  margin-bottom: 1.5rem;
+}
+.story-pull-quote {
+  border-left: 2px solid var(--gold);
+  padding-left: 2rem;
+  margin: 3rem 0;
+}
+.story-pull-quote p {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.4;
+}
+.story-pull-quote cite {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 0.8rem;
+  display: block;
+}
+
+/* Timeline */
+.story-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.timeline-item {
+  padding: 3rem 2.5rem;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  position: relative;
+}
+.timeline-item:last-child { border-right: none; }
+.timeline-year {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+  color: transparent;
+  margin-bottom: 1rem;
+  display: block;
+}
+.timeline-event {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--bone);
+  line-height: 1.6;
+}
+
+/* ==========================================
+   SECTION 4 — AMBIENCE / ELITE TABLE
+========================================== */
+#ambience {
+  background: var(--charcoal);
+  padding: 10rem 0;
+  overflow: hidden;
+}
+.ambience-header {
+  padding: 0 4rem;
+  margin-bottom: 5rem;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ambience-header .section-title {
+  font-size: clamp(4rem, 10vw, 9rem);
+  color: var(--white);
+}
+
+.ambience-scroll-row {
+  display: flex;
+  gap: 2px;
+  animation: ambienceScroll 30s linear infinite;
+  width: max-content;
+}
+.ambience-scroll-row:hover { animation-play-state: paused; }
+
+.ambience-card {
+  width: 480px;
+  height: 600px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.ambience-card svg {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s ease;
+}
+.ambience-card:hover svg { transform: scale(1.05); }
+.ambience-card-label {
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+  right: 2rem;
+}
+.ambience-card-label h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0.4rem;
+}
+.ambience-card-label p {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--bone);
+}
+
+@keyframes ambienceScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Full bleed text */
+.ambience-fulltext {
+  padding: 8rem 4rem 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: end;
+}
+.ambience-bigtext {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.ambience-bigtext em {
+  font-style: italic;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+  color: transparent;
+}
+.ambience-side {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 300;
+  color: var(--bone);
+  line-height: 1.9;
+  padding-bottom: 0.5rem;
+}
+
+/* ==========================================
+   SECTION 5 — CONTACT
+========================================== */
+#contact {
+  background: var(--black);
+  padding: 12rem 4rem;
+  position: relative;
+}
+.contact-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.contact-top {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8rem;
+  align-items: center;
+  margin-bottom: 8rem;
+}
+.contact-big {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 10vw, 9rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  color: var(--white);
+}
+.contact-big span {
+  display: block;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+  color: transparent;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+.contact-item-label {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.6rem;
+}
+.contact-item-value {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--white);
+  text-decoration: none;
+  transition: color 0.3s ease;
+  display: block;
+}
+.contact-item-value:hover { color: var(--gold); }
+.contact-divider {
+  width: 40px;
+  height: 1px;
+  background: rgba(255,255,255,0.15);
+}
+
+.contact-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.contact-logo {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  color: var(--white);
+}
+.contact-logo span { color: var(--gold); }
+.contact-tagline {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--silver);
+}
+.contact-copy {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--smoke);
+  text-transform: uppercase;
+}
+
+/* Background giant text */
+#contact::before {
+  content: 'JOJO';
+  position: absolute;
+  bottom: 0;
+  right: -2rem;
+  font-family: var(--font-display);
+  font-size: 30vw;
+  font-weight: 900;
+  color: rgba(255,255,255,0.02);
+  line-height: 0.8;
+  pointer-events: none;
+  letter-spacing: -0.05em;
+}
+
+/* ==========================================
+   GOLD LINE DECORATION
+========================================== */
+.gold-line {
+  width: 1px;
+  height: 80px;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  margin: 0 auto;
+}
+
+/* ==========================================
+   ANIMATIONS UTILITIES
+========================================== */
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+.delay-5 { transition-delay: 0.5s; }
+.delay-6 { transition-delay: 0.6s; }
+
+/* ==========================================
+   PARALLAX CONTAINER
+========================================== */
+.parallax-slow { transform: translateY(0); transition: transform 0.1s linear; }
+
+/* ==========================================
+   MISC
+========================================== */
+.gold-accent { color: var(--gold); }
+.text-ghost {
+  -webkit-text-stroke: 1px rgba(255,255,255,0.15);
+  color: transparent;
+  font-family: var(--font-display);
+  font-weight: 900;
+  pointer-events: none;
+  user-select: none;
+}
+.bg-text-giant {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: rgba(255,255,255,0.02);
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.05em;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+@media (max-width: 1024px) {
+  nav { padding: 1.5rem 2rem; }
+  nav.scrolled { padding: 1rem 2rem; }
+  .nav-links { gap: 2rem; }
+  .signature-inner, .story-top, .ambience-fulltext, .contact-top { grid-template-columns: 1fr; gap: 4rem; }
+  .menu-grid { grid-template-columns: repeat(2, 1fr); }
+  .menu-card.featured { grid-row: span 1; }
+  .story-timeline { grid-template-columns: repeat(2, 1fr); }
+  .hero-plate-wrap { display: none; }
+  .hero-content { padding: 0 2rem; }
+  #hero, #signature, #menu, #story, #ambience, #contact { padding-left: 2rem; padding-right: 2rem; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .menu-grid { grid-template-columns: 1fr; }
+  .story-timeline { grid-template-columns: 1fr; }
+  .contact-bottom { flex-direction: column; gap: 2rem; text-align: center; }
+  .menu-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- Loading Screen -->
+<div id="loader">
+  <div class="loader-logo">JOJO</div>
+  <div class="loader-line"></div>
+  <div class="loader-sub">Fine Dining · Sahnewal, Ludhiana</div>
+</div>
+
+<!-- ==========================================
+     NAVBAR
+========================================== -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">JO<span>JO</span></a>
+  <ul class="nav-links">
+    <li><a href="#signature">Experience</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#ambience">Ambience</a></li>
+    <li><a href="#contact">Visit</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Visit Us</a>
+</nav>
+
+<!-- ==========================================
+     HERO
+========================================== -->
+<section id="hero">
+  <div class="hero-grid"></div>
+
+  <!-- 3D floating orbs -->
+  <div class="hero-3d-scene">
+    <div class="food-orb food-orb-1"></div>
+    <div class="food-orb food-orb-2"></div>
+    <div class="food-orb food-orb-3"></div>
+  </div>
+
+  <!-- 3D Plate right side -->
+  <div class="hero-plate-wrap">
+    <div class="plate-svg-wrap">
+      <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" class="dish-3d">
+        <defs>
+          <radialGradient id="plateGrad" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="30%" stop-color="#cccccc"/>
+            <stop offset="65%" stop-color="#555555"/>
+            <stop offset="100%" stop-color="#111111"/>
+          </radialGradient>
+          <radialGradient id="foodGrad" cx="45%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#e8e0d0"/>
+            <stop offset="40%" stop-color="#b0a090"/>
+            <stop offset="80%" stop-color="#604030"/>
+            <stop offset="100%" stop-color="#1a0d05"/>
+          </radialGradient>
+          <radialGradient id="sauceGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#4a2010"/>
+            <stop offset="100%" stop-color="#1a0500"/>
+          </radialGradient>
+          <filter id="plateShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="-8" dy="12" stdDeviation="20" flood-color="#000" flood-opacity="0.9"/>
+            <feDropShadow dx="-2" dy="4" stdDeviation="8" flood-color="#000" flood-opacity="0.7"/>
+          </filter>
+          <filter id="rimLight">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Plate shadow on table -->
+        <ellipse cx="250" cy="470" rx="180" ry="22" fill="rgba(0,0,0,0.7)" filter="url(#plateShadow)"/>
+        <!-- Plate body -->
+        <ellipse cx="250" cy="260" rx="210" ry="200" fill="url(#plateGrad)" filter="url(#plateShadow)"/>
+        <!-- Plate inner rim -->
+        <ellipse cx="250" cy="258" rx="185" ry="175" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <!-- Plate well -->
+        <ellipse cx="250" cy="262" rx="155" ry="145" fill="#1a1a1a"/>
+        <!-- Food — main protein dome -->
+        <ellipse cx="250" cy="248" rx="95" ry="70" fill="url(#foodGrad)"/>
+        <!-- Food highlight -->
+        <ellipse cx="225" cy="225" rx="30" ry="18" fill="rgba(255,255,255,0.12)" transform="rotate(-20 225 225)"/>
+        <!-- Sauce pool -->
+        <ellipse cx="265" cy="290" rx="65" ry="18" fill="url(#sauceGrad)" opacity="0.85"/>
+        <!-- Microgreens -->
+        <g opacity="0.9">
+          <line x1="245" y1="210" x2="238" y2="188" stroke="#4a6030" stroke-width="1.5"/>
+          <line x1="252" y1="207" x2="258" y2="185" stroke="#3a5025" stroke-width="1.5"/>
+          <line x1="259" y1="211" x2="270" y2="190" stroke="#4a6030" stroke-width="1.5"/>
+          <circle cx="238" cy="187" r="3" fill="#5a7040"/>
+          <circle cx="258" cy="184" r="2.5" fill="#4a6030"/>
+          <circle cx="270" cy="189" r="3" fill="#5a7040"/>
+        </g>
+        <!-- Gold rim accent -->
+        <ellipse cx="250" cy="258" rx="208" ry="198" fill="none" stroke="rgba(201,168,76,0.25)" stroke-width="0.8"/>
+        <!-- Top rim highlight (specular) -->
+        <path d="M 80 200 Q 160 100 300 140" stroke="rgba(255,255,255,0.4)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="food-glow"></div>
+  </div>
+
+  <!-- Hero Text -->
+  <div class="hero-content">
+    <div class="hero-eyebrow">Est. 2018 · Sahnewal, Ludhiana</div>
+    <h1 class="hero-title">
+      <span class="hero-title-line">WHERE</span>
+      <span class="hero-title-line">FLAVOR</span>
+      <span class="hero-title-line">REIGNS</span>
+    </h1>
+    <div class="hero-divider"></div>
+    <p class="hero-subtitle">
+      An intimate dining experience where every dish is a carefully composed masterpiece, and every evening becomes a memory.
+    </p>
+    <div class="hero-location">↓ Scroll to discover</div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <span class="scroll-text">Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ==========================================
+     MARQUEE
+========================================== -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <!-- doubled for seamless loop -->
+    <div class="marquee-item"><span>FINE DINING</span><div class="marquee-dot"></div><span>JOJO RESTAURANT</span><div class="marquee-dot"></div><span>SAHNEWAL · LUDHIANA</span><div class="marquee-dot"></div><span>CRAFTED CUISINE</span><div class="marquee-dot"></div><span>ELITE TABLE</span><div class="marquee-dot"></div><span>PURE INDULGENCE</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>FINE DINING</span><div class="marquee-dot"></div><span>JOJO RESTAURANT</span><div class="marquee-dot"></div><span>SAHNEWAL · LUDHIANA</span><div class="marquee-dot"></div><span>CRAFTED CUISINE</span><div class="marquee-dot"></div><span>ELITE TABLE</span><div class="marquee-dot"></div><span>PURE INDULGENCE</span><div class="marquee-dot"></div></div>
+  </div>
+</div>
+
+<!-- ==========================================
+     SECTION 1 — SIGNATURE EXPERIENCE
+========================================== -->
+<section id="signature">
+  <div class="signature-inner">
+    <div class="signature-text reveal-left">
+      <div class="section-label">The JOJO Experience</div>
+      <h2 class="section-title">Where Every<br>Bite is <em>Art</em></h2>
+      <p class="signature-body">
+        At JOJO, dining transcends nourishment. Each plate is a canvas — textures layered with precision, flavors composed like a symphony, presentations that hold you still before you reach for the fork.
+      </p>
+      <p class="signature-body">
+        Nestled in the heart of Sahnewal, our kitchen operates on a singular philosophy: that extraordinary ingredients, handled with discipline and love, speak louder than spectacle.
+      </p>
+      <div class="signature-stats">
+        <div>
+          <span class="stat-num reveal delay-2">12+</span>
+          <span class="stat-label">Signature Dishes</span>
+        </div>
+        <div>
+          <span class="stat-num reveal delay-3">6</span>
+          <span class="stat-label">Years of Mastery</span>
+        </div>
+        <div>
+          <span class="stat-num reveal delay-4">∞</span>
+          <span class="stat-label">Memories Made</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Food Visual Right -->
+    <div class="food-visual-3d reveal-right">
+      <div class="food-canvas">
+        <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" class="dish-3d" style="animation-duration:10s;">
+          <defs>
+            <radialGradient id="bowl1" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#f0ece0"/>
+              <stop offset="25%" stop-color="#c8c0a8"/>
+              <stop offset="60%" stop-color="#504030"/>
+              <stop offset="100%" stop-color="#0d0806"/>
+            </radialGradient>
+            <radialGradient id="bowlPlate" cx="42%" cy="38%" r="58%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="#d0d0d0"/>
+              <stop offset="70%" stop-color="#606060"/>
+              <stop offset="100%" stop-color="#101010"/>
+            </radialGradient>
+            <radialGradient id="soupGrad" cx="40%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#d4c090"/>
+              <stop offset="50%" stop-color="#8b6040"/>
+              <stop offset="100%" stop-color="#200e05"/>
+            </radialGradient>
+            <filter id="deep3d">
+              <feDropShadow dx="-15" dy="20" stdDeviation="25" flood-color="#000" flood-opacity="0.95"/>
+            </filter>
+          </defs>
+          <!-- Plate shadow -->
+          <ellipse cx="300" cy="560" rx="220" ry="25" fill="rgba(0,0,0,0.6)" filter="url(#deep3d)"/>
+          <!-- Large plate -->
+          <ellipse cx="300" cy="310" rx="250" ry="235" fill="url(#bowlPlate)" filter="url(#deep3d)"/>
+          <ellipse cx="300" cy="308" rx="222" ry="208" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+          <!-- Bowl well -->
+          <ellipse cx="300" cy="315" rx="180" ry="165" fill="#0d0d0d"/>
+          <!-- Soup / main -->
+          <ellipse cx="300" cy="308" rx="155" ry="138" fill="url(#soupGrad)"/>
+          <!-- Main ingredient dome -->
+          <ellipse cx="295" cy="285" rx="80" ry="60" fill="url(#bowl1)"/>
+          <!-- Specular on food -->
+          <ellipse cx="272" cy="263" rx="25" ry="14" fill="rgba(255,255,255,0.18)" transform="rotate(-15 272 263)"/>
+          <!-- Herb oil droplets -->
+          <circle cx="340" cy="300" r="6" fill="rgba(60,90,30,0.7)"/>
+          <circle cx="355" cy="315" r="4" fill="rgba(60,90,30,0.6)"/>
+          <circle cx="330" cy="325" r="5" fill="rgba(70,100,35,0.65)"/>
+          <circle cx="265" cy="330" r="5" fill="rgba(60,90,30,0.65)"/>
+          <circle cx="252" cy="312" r="3.5" fill="rgba(70,100,35,0.6)"/>
+          <!-- Cream drizzle -->
+          <path d="M 310 280 Q 335 310 320 335 Q 310 350 295 340" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- Microgreens on top -->
+          <line x1="290" y1="260" x2="283" y2="238" stroke="#3a5820" stroke-width="2"/>
+          <line x1="298" y1="256" x2="302" y2="233" stroke="#2e4a18" stroke-width="2"/>
+          <line x1="306" y1="260" x2="315" y2="239" stroke="#3a5820" stroke-width="2"/>
+          <circle cx="283" cy="236" r="4" fill="#4a6828"/>
+          <circle cx="302" cy="231" r="3.5" fill="#3a5820"/>
+          <circle cx="315" cy="237" r="4" fill="#4a6828"/>
+          <!-- Gold rim -->
+          <ellipse cx="300" cy="308" rx="249" ry="234" fill="none" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+          <!-- Plate specular arc -->
+          <path d="M 100 240 Q 200 120 370 165" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="food-glow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 2 — MENU
+========================================== -->
+<section id="menu">
+  <div class="menu-inner">
+    <div class="menu-header reveal">
+      <div>
+        <div class="section-label">Curated Selection</div>
+        <h2 class="section-title">Our<br>Menu</h2>
+      </div>
+      <div class="menu-header-right">
+        <em>Each dish is composed daily from the finest ingredients — a moving feast for all senses.</em>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <!-- Card 1 — Featured large -->
+      <div class="menu-card featured reveal delay-1">
+        <div class="menu-card-img-wrap">
+          <svg class="food-render" viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="m1bg" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#2a2a2a"/>
+                <stop offset="100%" stop-color="#050505"/>
+              </radialGradient>
+              <radialGradient id="m1food" cx="40%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#e8d5b0"/>
+                <stop offset="30%" stop-color="#c0a060"/>
+                <stop offset="65%" stop-color="#5a3018"/>
+                <stop offset="100%" stop-color="#0e0604"/>
+              </radialGradient>
+              <filter id="f1"><feDropShadow dx="-8" dy="12" stdDeviation="20" flood-color="#000" flood-opacity="0.9"/></filter>
+            </defs>
+            <rect width="400" height="700" fill="url(#m1bg)"/>
+            <!-- Abstract dramatic lighting -->
+            <ellipse cx="200" cy="150" rx="300" ry="200" fill="rgba(255,255,255,0.02)"/>
+            <!-- Plate -->
+            <ellipse cx="200" cy="400" rx="170" ry="155" fill="#f5f5f5" filter="url(#f1)"/>
+            <ellipse cx="200" cy="398" rx="145" ry="130" fill="none" stroke="rgba(200,200,200,0.3)" stroke-width="1"/>
+            <ellipse cx="200" cy="403" rx="120" ry="108" fill="#111"/>
+            <!-- Main food -->
+            <ellipse cx="198" cy="388" rx="85" ry="62" fill="url(#m1food)"/>
+            <!-- Specular -->
+            <ellipse cx="175" cy="368" rx="22" ry="12" fill="rgba(255,255,255,0.2)" transform="rotate(-20 175 368)"/>
+            <!-- Sauce -->
+            <ellipse cx="215" cy="428" rx="55" ry="14" fill="rgba(50,15,5,0.85)"/>
+            <!-- Greens -->
+            <line x1="193" y1="370" x2="186" y2="350" stroke="#3a5820" stroke-width="1.5"/>
+            <line x1="200" y1="367" x2="204" y2="347" stroke="#2e4818" stroke-width="1.5"/>
+            <circle cx="186" cy="348" r="3.5" fill="#4a6828"/>
+            <circle cx="204" cy="345" r="3" fill="#3a5820"/>
+            <!-- Gold rim accent -->
+            <ellipse cx="200" cy="398" rx="169" ry="154" fill="none" stroke="rgba(201,168,76,0.4)" stroke-width="0.8"/>
+            <!-- Atmosphere -->
+            <rect x="0" y="0" width="400" height="700" fill="url(#m1bg)" opacity="0.3"/>
+          </svg>
+        </div>
+        <div class="menu-card-overlay">
+          <span class="card-tag">Chef's Signature</span>
+          <h3 class="card-name">Seared Medallion</h3>
+          <p class="card-desc">Pan-seared to perfection, resting on velvet reduction with seasonal micro herbs</p>
+          <div class="card-price">₹ 1,200</div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="menu-card reveal delay-2">
+        <div class="menu-card-img-wrap">
+          <svg class="food-render" viewBox="0 0 400 530" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="m2bg" cx="50%" cy="45%" r="65%">
+                <stop offset="0%" stop-color="#1e1e1e"/>
+                <stop offset="100%" stop-color="#030303"/>
+              </radialGradient>
+              <radialGradient id="m2food" cx="45%" cy="38%" r="55%">
+                <stop offset="0%" stop-color="#f0e8d8"/>
+                <stop offset="25%" stop-color="#d4c8a0"/>
+                <stop offset="55%" stop-color="#907050"/>
+                <stop offset="100%" stop-color="#1a1208"/>
+              </radialGradient>
+              <filter id="f2"><feDropShadow dx="-6" dy="10" stdDeviation="18" flood-color="#000" flood-opacity="0.9"/></filter>
+            </defs>
+            <rect width="400" height="530" fill="url(#m2bg)"/>
+            <ellipse cx="200" cy="280" rx="160" ry="145" fill="#f0f0f0" filter="url(#f2)"/>
+            <ellipse cx="200" cy="282" rx="130" ry="118" fill="#0f0f0f"/>
+            <!-- Pasta / noodles style food -->
+            <g transform="translate(200,270)">
+              <ellipse cx="0" cy="0" rx="90" ry="65" fill="url(#m2food)"/>
+              <path d="M-60,10 Q-30,-30 0,-10 Q30,10 60,-5" stroke="rgba(255,255,255,0.15)" stroke-width="2" fill="none"/>
+              <path d="M-50,25 Q-20,-10 10,15 Q40,30 55,10" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" fill="none"/>
+              <ellipse cx="-15" cy="-12" rx="18" ry="10" fill="rgba(255,255,255,0.15)" transform="rotate(-25 -15 -12)"/>
+            </g>
+            <ellipse cx="200" cy="278" rx="159" ry="144" fill="none" stroke="rgba(201,168,76,0.3)" stroke-width="0.8"/>
+            <path d="M 75 215 Q 155 145 255 175" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="menu-card-overlay">
+          <span class="card-tag">House Favourite</span>
+          <h3 class="card-name">Truffle Linguine</h3>
+          <p class="card-desc">Hand-rolled pasta, black truffle shavings, aged parmesan</p>
+          <div class="card-price">₹ 950</div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="menu-card reveal delay-3">
+        <div class="menu-card-img-wrap">
+          <svg class="food-render" viewBox="0 0 400 530" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="m3bg" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#222222"/>
+                <stop offset="100%" stop-color="#040404"/>
+              </radialGradient>
+              <radialGradient id="m3food" cx="38%" cy="32%" r="58%">
+                <stop offset="0%" stop-color="#e0dfd0"/>
+                <stop offset="28%" stop-color="#a8a090"/>
+                <stop offset="60%" stop-color="#484040"/>
+                <stop offset="100%" stop-color="#0c0c0c"/>
+              </radialGradient>
+              <filter id="f3"><feDropShadow dx="-6" dy="10" stdDeviation="16" flood-color="#000" flood-opacity="0.9"/></filter>
+            </defs>
+            <rect width="400" height="530" fill="url(#m3bg)"/>
+            <ellipse cx="200" cy="278" rx="158" ry="142" fill="#f2f2f2" filter="url(#f3)"/>
+            <ellipse cx="200" cy="280" rx="128" ry="116" fill="#0d0d0d"/>
+            <!-- Scallop / seafood -->
+            <ellipse cx="185" cy="268" rx="50" ry="38" fill="url(#m3food)"/>
+            <ellipse cx="225" cy="278" rx="40" ry="30" fill="url(#m3food)" opacity="0.9"/>
+            <!-- Sear marks -->
+            <line x1="172" y1="258" x2="198" y2="278" stroke="rgba(80,40,10,0.6)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="180" y1="255" x2="205" y2="272" stroke="rgba(80,40,10,0.5)" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Puree -->
+            <path d="M 150 295 Q 200 285 255 298" stroke="rgba(240,220,170,0.7)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <!-- Micro herbs -->
+            <line x1="183" y1="255" x2="178" y2="238" stroke="#3a5820" stroke-width="1.5"/>
+            <circle cx="178" cy="236" r="3" fill="#4a6828"/>
+            <ellipse cx="200" cy="278" rx="157" ry="141" fill="none" stroke="rgba(201,168,76,0.35)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="menu-card-overlay">
+          <span class="card-tag">From the Sea</span>
+          <h3 class="card-name">Pan Seared Scallops</h3>
+          <p class="card-desc">Diver scallops, cauliflower cream, herb emulsion</p>
+          <div class="card-price">₹ 1,100</div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="menu-card reveal delay-2">
+        <div class="menu-card-img-wrap">
+          <svg class="food-render" viewBox="0 0 400 530" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="m4bg" cx="50%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#1a1a1a"/>
+                <stop offset="100%" stop-color="#020202"/>
+              </radialGradient>
+              <radialGradient id="m4d" cx="40%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="20%" stop-color="#e8e8d8"/>
+                <stop offset="50%" stop-color="#c8b870"/>
+                <stop offset="85%" stop-color="#4a3010"/>
+                <stop offset="100%" stop-color="#0a0604"/>
+              </radialGradient>
+              <filter id="f4"><feDropShadow dx="-5" dy="9" stdDeviation="15" flood-color="#000" flood-opacity="0.9"/></filter>
+            </defs>
+            <rect width="400" height="530" fill="url(#m4bg)"/>
+            <ellipse cx="200" cy="275" rx="155" ry="140" fill="#f8f8f8" filter="url(#f4)"/>
+            <ellipse cx="200" cy="277" rx="126" ry="114" fill="#0a0a0a"/>
+            <!-- Dessert / soufflé -->
+            <ellipse cx="200" cy="255" rx="75" ry="80" fill="url(#m4d)"/>
+            <!-- Sugar work / top -->
+            <path d="M 170 215 Q 200 200 230 215" stroke="rgba(201,168,76,0.8)" stroke-width="2" fill="none"/>
+            <circle cx="200" cy="210" r="5" fill="rgba(201,168,76,0.9)"/>
+            <path d="M 163 225 Q 200 212 237 225" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none"/>
+            <!-- Dust/powder -->
+            <ellipse cx="200" cy="285" rx="60" ry="6" fill="rgba(255,255,240,0.12)"/>
+            <!-- Berry garnish -->
+            <circle cx="230" cy="263" r="7" fill="#2a0810"/>
+            <circle cx="218" cy="258" r="5.5" fill="#350d15"/>
+            <ellipse cx="200" cy="275" rx="154" ry="139" fill="none" stroke="rgba(201,168,76,0.35)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="menu-card-overlay">
+          <span class="card-tag">Sweet Finale</span>
+          <h3 class="card-name">Valrhona Soufflé</h3>
+          <p class="card-desc">Dark chocolate soufflé, salted caramel core, gold leaf</p>
+          <div class="card-price">₹ 680</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 3 — STORY
+========================================== -->
+<section id="story">
+  <div class="story-inner">
+    <div class="story-top">
+      <!-- Visual -->
+      <div class="story-visual reveal-left">
+        <div class="story-img-main">
+          <svg viewBox="0 0 400 550" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+            <defs>
+              <linearGradient id="chefScene" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1a1a1a"/>
+                <stop offset="100%" stop-color="#050505"/>
+              </linearGradient>
+              <radialGradient id="chefLight" cx="50%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.1)"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+              </radialGradient>
+            </defs>
+            <rect width="400" height="550" fill="url(#chefScene)"/>
+            <ellipse cx="200" cy="220" rx="250" ry="180" fill="url(#chefLight)"/>
+            <!-- Stylized chef silhouette -->
+            <!-- Head -->
+            <circle cx="200" cy="130" r="45" fill="#1e1e1e" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <!-- Chef hat -->
+            <rect x="170" y="80" width="60" height="45" rx="4" fill="#2a2a2a" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+            <ellipse cx="200" cy="80" rx="38" ry="12" fill="#333" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <!-- Body / jacket -->
+            <path d="M 155 175 Q 140 220 145 300 L 255 300 Q 260 220 245 175 Q 220 190 200 190 Q 180 190 155 175Z" fill="#1a1a1a" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <!-- Jacket buttons -->
+            <circle cx="200" cy="210" r="3" fill="rgba(255,255,255,0.2)"/>
+            <circle cx="200" cy="228" r="3" fill="rgba(255,255,255,0.2)"/>
+            <circle cx="200" cy="246" r="3" fill="rgba(255,255,255,0.2)"/>
+            <!-- Arms -->
+            <path d="M 155 185 Q 120 220 118 270" stroke="#1a1a1a" stroke-width="22" stroke-linecap="round" fill="none"/>
+            <path d="M 245 185 Q 280 220 282 270" stroke="#1a1a1a" stroke-width="22" stroke-linecap="round" fill="none"/>
+            <!-- Hands holding plate -->
+            <ellipse cx="200" cy="295" rx="80" ry="30" fill="#f0f0f0" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <ellipse cx="200" cy="292" rx="65" ry="22" fill="#0d0d0d"/>
+            <!-- Tiny food on held plate -->
+            <ellipse cx="200" cy="288" rx="40" ry="28" fill="#8a6040"/>
+            <ellipse cx="185" cy="280" rx="14" ry="9" fill="rgba(255,255,255,0.15)" transform="rotate(-20 185 280)"/>
+            <!-- Dramatic rim light on chef -->
+            <path d="M 156 178 Q 148 215 148 270" stroke="rgba(255,255,255,0.15)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Gold accent line on plate -->
+            <ellipse cx="200" cy="292" rx="79" ry="29" fill="none" stroke="rgba(201,168,76,0.4)" stroke-width="0.8"/>
+            <!-- Background text ghost -->
+            <text x="30" y="480" font-size="120" font-family="serif" font-weight="900" fill="rgba(255,255,255,0.03)" letter-spacing="-5">JOJO</text>
+          </svg>
+        </div>
+        <div class="story-img-accent">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+            <defs>
+              <radialGradient id="acc1" cx="40%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#2a2a2a"/>
+                <stop offset="100%" stop-color="#060606"/>
+              </radialGradient>
+            </defs>
+            <rect width="200" height="200" fill="url(#acc1)"/>
+            <!-- Styled cutlery close-up -->
+            <line x1="80" y1="30" x2="80" y2="170" stroke="#a0a0a0" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 75 30 Q 80 50 75 70 L 85 70 Q 80 50 85 30 Z" fill="#b0b0b0"/>
+            <line x1="120" y1="30" x2="120" y2="80" stroke="#a0a0a0" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 113 80 Q 120 120 120 170" stroke="#a0a0a0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Rim light -->
+            <line x1="76" y1="35" x2="76" y2="120" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+            <line x1="116" y1="35" x2="116" y2="75" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="story-year-tag">Since 2018</div>
+      </div>
+
+      <!-- Text -->
+      <div class="story-text reveal-right">
+        <div class="section-label">Our Story</div>
+        <h2 class="section-title">Born From a<br>Single Table</h2>
+
+        <p class="story-body">
+          JOJO began not with investors or grand ambitions — but with a single folding table set beneath an old neem tree in Sahnewal, where Chef Jobanpreet would cook for family on Sunday afternoons.
+        </p>
+
+        <div class="story-pull-quote">
+          <p>"The table doesn't need to be grand. The food does."</p>
+          <cite>— Jobanpreet Singh, Founder & Executive Chef</cite>
+        </div>
+
+        <p class="story-body">
+          Those Sundays became a legend in the neighbourhood. Word spread. The folding table became a proper kitchen, and in 2018, JOJO opened its doors — six covers, no menu, just the chef's vision of the day. Today, we offer more seats, but the same soul: every plate is personal, every evening is intentional.
+        </p>
+
+        <p class="story-body">
+          We source from Punjab's finest farms — the wheat fields of Ludhiana, the dairy of Jalandhar's villages — honouring the land while elevating its gifts to something extraordinary.
+        </p>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="story-timeline">
+      <div class="timeline-item reveal delay-1">
+        <span class="timeline-year">2018</span>
+        <p class="timeline-event">JOJO opens with 6 covers and a handwritten menu in Sahnewal</p>
+      </div>
+      <div class="timeline-item reveal delay-2">
+        <span class="timeline-year">2020</span>
+        <p class="timeline-event">Expansion to full dining room; introduction of the tasting menu</p>
+      </div>
+      <div class="timeline-item reveal delay-3">
+        <span class="timeline-year">2022</span>
+        <p class="timeline-event">Recognised among Punjab's finest dining destinations</p>
+      </div>
+      <div class="timeline-item reveal delay-4">
+        <span class="timeline-year">Now</span>
+        <p class="timeline-event">Still cooking with the same fire that started under a neem tree</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 4 — AMBIENCE
+========================================== -->
+<section id="ambience">
+  <div class="ambience-header reveal">
+    <div class="section-label">The Atmosphere</div>
+    <h2 class="section-title">The Elite<br>Table</h2>
+  </div>
+
+  <!-- Infinite scroll row -->
+  <div style="overflow:hidden;margin-bottom:0;">
+    <div class="ambience-scroll-row">
+      <!-- 8 cards, duplicated below for seamless loop -->
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <linearGradient id="amb1" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1c1c1c"/>
+              <stop offset="100%" stop-color="#030303"/>
+            </linearGradient>
+            <radialGradient id="candle1" cx="50%" cy="60%" r="40%">
+              <stop offset="0%" stop-color="rgba(201,168,76,0.25)"/>
+              <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+            </radialGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb1)"/>
+          <ellipse cx="240" cy="360" rx="280" ry="220" fill="url(#candle1)"/>
+          <!-- Table surface -->
+          <rect x="80" y="380" width="320" height="160" rx="4" fill="#0e0e0e" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <!-- Table cloth elegant lines -->
+          <line x1="80" y1="395" x2="400" y2="395" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+          <!-- Wine glass -->
+          <path d="M 190 380 Q 200 340 200 310 Q 215 290 230 310 Q 230 340 240 380 Z" fill="#1a1a1a" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <line x1="215" y1="380" x2="215" y2="420" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+          <ellipse cx="215" cy="421" rx="15" ry="4" fill="rgba(255,255,255,0.1)"/>
+          <!-- Wine fill -->
+          <ellipse cx="213" cy="360" rx="16" ry="8" fill="rgba(90,20,20,0.7)"/>
+          <!-- Candle -->
+          <rect x="270" y="310" width="12" height="70" rx="2" fill="#d8d0c0" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+          <ellipse cx="276" cy="310" rx="5" ry="3" fill="#e0d8c8"/>
+          <!-- Flame -->
+          <path d="M 276 298 Q 272 288 276 280 Q 280 288 276 298Z" fill="rgba(255,200,50,0.9)"/>
+          <path d="M 276 295 Q 274 290 276 284 Q 278 290 276 295Z" fill="rgba(255,255,150,0.8)"/>
+          <!-- Plate -->
+          <ellipse cx="150" cy="430" rx="55" ry="20" fill="#f0f0f0"/>
+          <ellipse cx="150" cy="428" rx="43" ry="15" fill="#0a0a0a"/>
+          <ellipse cx="150" cy="425" rx="30" ry="10" fill="#3a2818"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>Candlelit Evenings</h3>
+          <p>Where shadows and warmth intertwine</p>
+        </div>
+      </div>
+
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <linearGradient id="amb2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#151515"/>
+              <stop offset="100%" stop-color="#020202"/>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb2)"/>
+          <!-- Minimal interior lines suggesting walls -->
+          <line x1="0" y1="300" x2="480" y2="300" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+          <line x1="240" y1="0" x2="240" y2="600" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <!-- Large window silhouette -->
+          <rect x="60" y="80" width="150" height="220" rx="2" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <line x1="135" y1="80" x2="135" y2="300" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <line x1="60" y1="190" x2="210" y2="190" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <!-- Chair silhouettes -->
+          <rect x="280" y="300" width="70" height="90" rx="3" fill="#111" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <rect x="285" y="295" width="60" height="50" rx="5" fill="#151515" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <rect x="375" y="300" width="70" height="90" rx="3" fill="#111" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <rect x="380" y="295" width="60" height="50" rx="5" fill="#151515" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <!-- Overhead light halo -->
+          <ellipse cx="330" cy="200" rx="60" ry="60" fill="rgba(255,255,240,0.04)"/>
+          <ellipse cx="330" cy="200" rx="35" ry="35" fill="rgba(255,255,240,0.06)"/>
+          <circle cx="330" cy="200" r="8" fill="rgba(255,255,200,0.5)"/>
+          <line x1="330" y1="0" x2="330" y2="192" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <!-- Floor reflection -->
+          <rect x="0" y="390" width="480" height="210" fill="rgba(255,255,255,0.01)"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>The Dining Room</h3>
+          <p>Curated silence, deliberate beauty</p>
+        </div>
+      </div>
+
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <radialGradient id="amb3" cx="50%" cy="40%" r="70%">
+              <stop offset="0%" stop-color="#1e1a14"/>
+              <stop offset="100%" stop-color="#020202"/>
+            </radialGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb3)"/>
+          <!-- Table setting from above (bird's eye view) -->
+          <!-- Table oval -->
+          <ellipse cx="240" cy="320" rx="200" ry="150" fill="#0f0f0f" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <!-- White cloth -->
+          <ellipse cx="240" cy="318" rx="185" ry="138" fill="#111"/>
+          <!-- Two plates -->
+          <ellipse cx="170" cy="310" rx="50" ry="38" fill="#f0f0f0" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+          <ellipse cx="170" cy="308" rx="38" ry="28" fill="#0d0d0d"/>
+          <ellipse cx="310" cy="330" rx="50" ry="38" fill="#f0f0f0" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+          <ellipse cx="310" cy="328" rx="38" ry="28" fill="#0d0d0d"/>
+          <!-- Cutlery lines -->
+          <line x1="115" y1="290" x2="115" y2="330" stroke="rgba(200,200,200,0.5)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="125" y1="290" x2="125" y2="330" stroke="rgba(200,200,200,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="225" y1="285" x2="225" y2="335" stroke="rgba(200,200,200,0.5)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="255" y1="285" x2="255" y2="335" stroke="rgba(200,200,200,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Center candle overhead view -->
+          <circle cx="240" cy="295" r="8" fill="rgba(201,168,76,0.6)"/>
+          <circle cx="240" cy="295" r="4" fill="rgba(255,220,100,0.9)"/>
+          <!-- Flower centre -->
+          <circle cx="240" cy="320" r="20" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>The Set Table</h3>
+          <p>Every detail placed with intention</p>
+        </div>
+      </div>
+
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <linearGradient id="amb4" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#181818"/>
+              <stop offset="100%" stop-color="#020202"/>
+            </linearGradient>
+            <radialGradient id="winelight" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="rgba(80,20,20,0.3)"/>
+              <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+            </radialGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb4)"/>
+          <ellipse cx="240" cy="350" rx="280" ry="250" fill="url(#winelight)"/>
+          <!-- Wine bottle silhouette -->
+          <path d="M 205 80 L 205 180 Q 195 200 192 240 L 192 480 L 225 480 L 225 240 Q 222 200 215 180 L 215 80 Z" fill="#1a1a1a" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <rect x="202" y="60" width="16" height="25" rx="3" fill="#222" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <!-- Label -->
+          <rect x="194" y="280" width="38" height="50" rx="2" fill="#0a0a0a" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+          <line x1="197" y1="300" x2="229" y2="300" stroke="rgba(201,168,76,0.3)" stroke-width="0.8"/>
+          <!-- Wine glass beside -->
+          <path d="M 290 220 Q 305 260 305 300 Q 322 320 340 300 Q 340 260 355 220 Z" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <line x1="322" y1="300" x2="322" y2="380" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+          <ellipse cx="322" cy="381" rx="20" ry="5" fill="rgba(255,255,255,0.08)"/>
+          <!-- Wine level -->
+          <path d="M 298 290 Q 322 298 346 290 L 340 300 Q 322 310 305 300 Z" fill="rgba(100,20,20,0.7)"/>
+          <!-- Reflection on table -->
+          <ellipse cx="240" cy="490" rx="150" ry="15" fill="rgba(255,255,255,0.02)"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>The Wine Experience</h3>
+          <p>A curated cellar, a perfect pour</p>
+        </div>
+      </div>
+
+      <!-- Duplicate for seamless loop -->
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <radialGradient id="amb5" cx="50%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#1a1a1a"/>
+              <stop offset="100%" stop-color="#040404"/>
+            </radialGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb5)"/>
+          <!-- Kitchen pass / window -->
+          <rect x="60" y="200" width="360" height="180" rx="2" fill="#0a0a0a" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <rect x="60" y="200" width="360" height="8" fill="rgba(255,255,255,0.06)"/>
+          <!-- Plated dishes on pass -->
+          <ellipse cx="155" cy="305" rx="45" ry="35" fill="#e0e0e0"/>
+          <ellipse cx="155" cy="302" rx="35" ry="26" fill="#0a0a0a"/>
+          <ellipse cx="155" cy="298" rx="22" ry="16" fill="#7a5030"/>
+          <ellipse cx="275" cy="305" rx="45" ry="35" fill="#e0e0e0"/>
+          <ellipse cx="275" cy="302" rx="35" ry="26" fill="#0a0a0a"/>
+          <ellipse cx="275" cy="298" rx="22" ry="16" fill="#7a5030"/>
+          <ellipse cx="390" cy="305" rx="45" ry="35" fill="#e0e0e0"/>
+          <ellipse cx="390" cy="302" rx="35" ry="26" fill="#0a0a0a"/>
+          <ellipse cx="390" cy="298" rx="22" ry="16" fill="#7a5030"/>
+          <!-- Heat steam lines -->
+          <path d="M 155 270 Q 160 255 155 240" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M 163 268 Q 158 252 163 237" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M 275 270 Q 280 255 275 240" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>The Kitchen Pass</h3>
+          <p>Where craft meets the dining room</p>
+        </div>
+      </div>
+
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <radialGradient id="amb6" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#161616"/>
+              <stop offset="100%" stop-color="#030303"/>
+            </radialGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb6)"/>
+          <!-- Abstract dramatic food close-up -->
+          <ellipse cx="240" cy="290" rx="200" ry="180" fill="#101010"/>
+          <ellipse cx="230" cy="275" rx="130" ry="100" fill="#6a4828"/>
+          <ellipse cx="215" cy="258" rx="55" ry="40" fill="#d0c090"/>
+          <ellipse cx="205" cy="248" rx="25" ry="18" fill="rgba(255,255,255,0.2)" transform="rotate(-15 205 248)"/>
+          <!-- Dramatic shadow volumes -->
+          <ellipse cx="270" cy="310" rx="80" ry="25" fill="rgba(0,0,0,0.6)"/>
+          <!-- Gold specular -->
+          <ellipse cx="210" cy="250" rx="22" ry="12" fill="rgba(201,168,76,0.3)" transform="rotate(-20 210 250)"/>
+          <!-- Herb shadow -->
+          <line x1="228" y1="248" x2="220" y2="226" stroke="#2a4018" stroke-width="2"/>
+          <circle cx="220" cy="224" r="4.5" fill="#3a5020"/>
+          <!-- Sauce detail -->
+          <path d="M 280 285 Q 260 270 240 280 Q 220 290 210 280" stroke="rgba(40,15,5,0.9)" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <!-- Deep rim shadow -->
+          <ellipse cx="240" cy="290" rx="200" ry="180" fill="none" stroke="rgba(0,0,0,0.8)" stroke-width="20"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>Close-Up</h3>
+          <p>Beauty that rewards attention</p>
+        </div>
+      </div>
+
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <linearGradient id="amb7" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#141414"/>
+              <stop offset="100%" stop-color="#020202"/>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb7)"/>
+          <!-- Dessert plate artistic -->
+          <ellipse cx="240" cy="310" rx="185" ry="165" fill="#f5f5f5"/>
+          <ellipse cx="240" cy="308" rx="165" ry="147" fill="none" stroke="rgba(201,168,76,0.5)" stroke-width="1"/>
+          <ellipse cx="240" cy="312" rx="145" ry="128" fill="#0c0c0c"/>
+          <!-- Smeared chocolate base -->
+          <path d="M 140 330 Q 175 295 240 300 Q 305 305 355 340" stroke="#1a0a05" stroke-width="30" fill="none" stroke-linecap="round"/>
+          <!-- Sugar dome -->
+          <path d="M 200 300 Q 240 250 280 300 Q 240 310 200 300Z" fill="rgba(255,255,220,0.15)" stroke="rgba(255,255,200,0.3)" stroke-width="1"/>
+          <!-- Geometric sugar shards -->
+          <polygon points="245,260 258,290 232,290" fill="rgba(201,168,76,0.7)" stroke="rgba(201,168,76,0.9)" stroke-width="1"/>
+          <polygon points="260,255 270,280 248,275" fill="rgba(201,168,76,0.5)"/>
+          <!-- Berry dots -->
+          <circle cx="185" cy="325" r="8" fill="#1a0510"/>
+          <circle cx="298" cy="320" r="6" fill="#1a0510"/>
+          <circle cx="270" cy="335" r="5" fill="#200810"/>
+          <!-- Gold dust scatter -->
+          <circle cx="215" cy="308" r="1.5" fill="rgba(201,168,76,0.6)"/>
+          <circle cx="255" cy="305" r="1" fill="rgba(201,168,76,0.5)"/>
+          <circle cx="268" cy="315" r="1.5" fill="rgba(201,168,76,0.6)"/>
+          <circle cx="230" cy="320" r="1" fill="rgba(201,168,76,0.4)"/>
+          <!-- Rim highlight -->
+          <path d="M 95 260 Q 170 185 310 215" stroke="rgba(255,255,255,0.3)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>The Sweet Course</h3>
+          <p>Every ending deserves theatre</p>
+        </div>
+      </div>
+
+      <div class="ambience-card">
+        <svg viewBox="0 0 480 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+          <defs>
+            <radialGradient id="amb8" cx="50%" cy="40%" r="65%">
+              <stop offset="0%" stop-color="#181818"/>
+              <stop offset="100%" stop-color="#030303"/>
+            </radialGradient>
+          </defs>
+          <rect width="480" height="600" fill="url(#amb8)"/>
+          <!-- JOJO monogram large -->
+          <text x="60" y="340" font-size="160" font-family="Georgia,serif" font-weight="900" fill="rgba(255,255,255,0.04)" letter-spacing="-8">JO</text>
+          <!-- Simple elegant table for two silhouette -->
+          <rect x="140" y="360" width="200" height="10" rx="3" fill="#1a1a1a" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <rect x="165" y="370" width="10" height="120" rx="2" fill="#111"/>
+          <rect x="305" y="370" width="10" height="120" rx="2" fill="#111"/>
+          <!-- Two chairs -->
+          <path d="M 110 300 L 130 370 M 160 300 L 140 370 M 110 300 L 160 300 M 110 340 L 160 340" stroke="rgba(255,255,255,0.12)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 320 300 L 340 370 M 370 300 L 350 370 M 320 300 L 370 300 M 320 340 L 370 340" stroke="rgba(255,255,255,0.12)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Candle on table -->
+          <circle cx="240" cy="350" r="6" fill="rgba(201,168,76,0.7)"/>
+          <path d="M 240 338 Q 236 328 240 320 Q 244 328 240 338Z" fill="rgba(255,200,50,0.8)"/>
+          <!-- Gold rim accent line -->
+          <line x1="60" y1="500" x2="420" y2="500" stroke="rgba(201,168,76,0.15)" stroke-width="1"/>
+        </svg>
+        <div class="ambience-card-label">
+          <h3>Table for Two</h3>
+          <p>The most intimate seat in the house</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ambience-fulltext">
+    <div class="ambience-bigtext reveal-left">
+      Designed for<br><em>Presence</em><br>Not just<br>Dining
+    </div>
+    <div class="ambience-side reveal-right">
+      <p>
+        Every element of JOJO's interior was conceived to slow you down. The lighting, the spacing between tables, the low hum of carefully chosen music — it all serves a single goal: to make you forget the outside world exists.
+      </p>
+      <br>
+      <p>
+        This is not a place you eat and leave. This is a place you arrive at and inhabit, for a few extraordinary hours, as a guest in something rare.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 5 — CONTACT
+========================================== -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-top">
+      <div class="contact-big reveal-left">
+        FIND<br><span>US</span><br>HERE
+      </div>
+
+      <div class="contact-details reveal-right">
+        <div>
+          <div class="contact-item-label">Location</div>
+          <span class="contact-item-value" style="font-size:1.1rem; line-height:1.6;">
+            JOJO Fine Dining<br>
+            Sahnewal, Ludhiana<br>
+            Punjab, India
+          </span>
+        </div>
+        <div class="contact-divider"></div>
+        <div>
+          <div class="contact-item-label">Call Us</div>
+          <a href="tel:+919876543210" class="contact-item-value">+91 98765 43210</a>
+        </div>
+        <div class="contact-divider"></div>
+        <div>
+          <div class="contact-item-label">Write to Us</div>
+          <a href="mailto:hello@jojorestaurant.in" class="contact-item-value">hello@jojorestaurant.in</a>
+        </div>
+        <div class="contact-divider"></div>
+        <div>
+          <div class="contact-item-label">Hours</div>
+          <span class="contact-item-value" style="font-size:1rem; line-height:1.8; color: var(--bone);">
+            Tuesday – Sunday<br>
+            Lunch: 12:00 – 3:00 PM<br>
+            Dinner: 7:00 – 11:00 PM
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-bottom reveal">
+      <div class="contact-logo">JO<span>JO</span></div>
+      <div class="contact-tagline">
+        <em>Where every evening becomes a memory</em>
+      </div>
+      <div class="contact-copy">© 2024 JOJO Restaurant · Sahnewal, Ludhiana</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     JAVASCRIPT
+========================================== -->
+<script>
+/* ---- Loader ---- */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2200);
+});
+
+/* ---- Custom Cursor ---- */
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursorFollower');
+let mx = 0, my = 0, fx = 0, fy = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const animCursor = () => {
+  fx = lerp(fx, mx, 0.12);
+  fy = lerp(fy, my, 0.12);
+  follower.style.left = fx + 'px';
+  follower.style.top = fy + 'px';
+  requestAnimationFrame(animCursor);
+};
+animCursor();
+
+document.querySelectorAll('a, button, .menu-card, .ambience-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.classList.add('hover');
+    follower.classList.add('hover');
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.classList.remove('hover');
+    follower.classList.remove('hover');
+  });
+});
+
+/* ---- Navbar scroll ---- */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ---- Scroll Reveal ---- */
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+revealEls.forEach(el => revealObserver.observe(el));
+
+/* ---- Parallax on hero orbs ---- */
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const orb1 = document.querySelector('.food-orb-1');
+  const orb2 = document.querySelector('.food-orb-2');
+  const orb3 = document.querySelector('.food-orb-3');
+  if (orb1) orb1.style.transform = `translateY(${scrolled * 0.3}px)`;
+  if (orb2) orb2.style.transform = `translateY(${scrolled * 0.15}px)`;
+  if (orb3) orb3.style.transform = `translateY(${scrolled * 0.2}px)`;
+});
+
+/* ---- Smooth scroll on nav links ---- */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+/* ---- Menu card 3D tilt ---- */
+document.querySelectorAll('.menu-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `scale(1.02) perspective(800px) rotateX(${-y * 8}deg) rotateY(${x * 8}deg)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'scale(1) perspective(800px) rotateX(0) rotateY(0)';
+    card.style.transition = 'transform 0.5s ease';
+  });
+  card.addEventListener('mouseenter', () => {
+    card.style.transition = 'transform 0.1s ease';
+  });
+});
+
+/* ---- Hero text parallax ---- */
+window.addEventListener('scroll', () => {
+  const heroContent = document.querySelector('.hero-content');
+  if (heroContent && window.scrollY < window.innerHeight) {
+    heroContent.style.transform = `translateY(${window.scrollY * 0.4}px)`;
+    heroContent.style.opacity = 1 - window.scrollY / (window.innerHeight * 0.7);
+  }
+});
+</script>
+</body>
+</html>
